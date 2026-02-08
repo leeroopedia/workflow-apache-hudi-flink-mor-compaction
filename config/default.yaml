@@ -1,0 +1,87 @@
+# Apache Hudi Flink MOR Compaction - Default Configuration
+#
+# This configuration file defines the default parameters for running
+# MOR (Merge-on-Read) compaction on Hudi tables using Apache Flink.
+
+# Hudi table settings
+table:
+  path: "hdfs:///user/hudi/my_table"
+  type: "MERGE_ON_READ"
+
+# Compaction trigger settings
+compaction:
+  # Trigger strategy: NUM_COMMITS, TIME_ELAPSED, NUM_AND_TIME, NUM_OR_TIME
+  trigger_strategy: "NUM_COMMITS"
+
+  # Number of delta commits before triggering compaction
+  delta_commits: 5
+
+  # Time in seconds before triggering compaction (used with time-based strategies)
+  delta_seconds: 3600
+
+  # Maximum memory in MB for spillable map during merge
+  max_memory_mb: 100
+
+  # Target I/O budget in KB per compaction run (for bounded strategies)
+  target_io_kb: 512000
+
+# Compaction plan selection
+plan:
+  # Strategy for selecting pending plans: ALL, NUM_INSTANTS, INSTANTS
+  select_strategy: "NUM_INSTANTS"
+
+  # Max number of plans to execute per run (for NUM_INSTANTS strategy)
+  max_plans: 1
+
+  # Specific instant times to compact (for INSTANTS strategy, comma-separated)
+  # instants: "20240101120000,20240101130000"
+
+  # Execution order: FIFO or LIFO
+  sequence: "FIFO"
+
+# Flink execution settings
+flink:
+  # Compaction task parallelism (-1 for auto-detection based on operation count)
+  parallelism: -1
+
+  # Whether to schedule new compaction plans in this job
+  schedule: false
+
+  # Run in continuous service mode
+  service_mode: false
+
+  # Minimum interval between compaction runs in service mode (seconds)
+  min_interval_seconds: 600
+
+# Cleaning settings (post-compaction)
+cleaning:
+  # Enable async cleaning after compaction
+  async_enabled: false
+
+  # Cleaning policy: KEEP_LATEST_COMMITS, KEEP_LATEST_FILE_VERSIONS, KEEP_LATEST_BY_HOURS
+  policy: "KEEP_LATEST_COMMITS"
+
+  # Number of commits to retain
+  retain_commits: 10
+
+  # File versions to retain per file group
+  retain_file_versions: 5
+
+  # Hours of commits to retain
+  retain_hours: 24
+
+# Archival settings
+archive:
+  min_commits: 20
+  max_commits: 30
+
+# Retry and failure handling
+retry:
+  # Number of retry attempts for single-run mode
+  max_attempts: 0
+
+  # Retry the last failed compaction if it timed out
+  retry_last_failed: false
+
+  # Maximum processing time in ms before considering compaction timed out (0 = no limit)
+  max_processing_time_ms: 0
